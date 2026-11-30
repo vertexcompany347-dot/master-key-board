@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Modern Keyboard + Clipboard emblem -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M24,36 C24,32.69 26.69,30 30,30 L78,30 C81.31,30 84,32.69 84,36 L84,72 C84,75.31 81.31,78 78,78 L30,78 C26.69,78 24,75.31 24,72 Z" />
+    <!-- Top key row -->
+    <path android:fillColor="#312E81" android:pathData="M30,38 h9 v8 h-9 z" />
+    <path android:fillColor="#312E81" android:pathData="M42,38 h9 v8 h-9 z" />
+    <path android:fillColor="#312E81" android:pathData="M54,38 h9 v8 h-9 z" />
+    <path android:fillColor="#06B6D4" android:pathData="M66,38 h12 v8 h-12 z" />
+    <!-- Middle key row -->
+    <path android:fillColor="#312E81" android:pathData="M33,49 h9 v8 h-9 z" />
+    <path android:fillColor="#312E81" android:pathData="M45,49 h9 v8 h-9 z" />
+    <path android:fillColor="#312E81" android:pathData="M57,49 h9 v8 h-9 z" />
+    <path android:fillColor="#312E81" android:pathData="M69,49 h9 v8 h-9 z" />
+    <!-- Spacebar row -->
+    <path android:fillColor="#4F46E5" android:pathData="M32,61 C32,60.45 32.45,60 33,60 L75,60 C75.55,60 76,60.45 76,61 L76,68 C76,68.55 75.55,69 75,69 L33,69 C32.45,69 32,68.55 32,68 Z" />
+    <!-- Clipboard badge top-right -->
+    <path
+        android:fillColor="#22D3EE"
+        android:pathData="M68,20 C68,17.79 69.79,16 72,16 L84,16 C86.21,16 88,17.79 88,20 L88,36 C88,38.21 86.21,40 84,40 L72,40 C69.79,40 68,38.21 68,36 Z" />
+    <path
+        android:fillColor="#0F172A"
+        android:pathData="M73,23 h10 v2.5 h-10 z M73,28 h10 v2.5 h-10 z M73,33 h7 v2.5 h-7 z" />
+</vector>

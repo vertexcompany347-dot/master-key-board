@@ -1,0 +1,31 @@
+# Gradle / Android
+.gradle/
+build/
+app/build/
+.kotlin/
+local.properties
+*.keystore
+*.jks
+*.p12
+
+# Web / Next.js / Node
+web/node_modules/
+web/.next/
+web/out/
+web/.vercel/
+
+# Secrets & Environment files
+.env
+.env.*
+!.env.example
+web/.env
+web/.env.*
+!web/.env.example
+*service-account*.json
+*firebase-adminsdk*.json
+
+# IDE
+.idea/
+*.iml
+.DS_Store
+Thumbs.db
