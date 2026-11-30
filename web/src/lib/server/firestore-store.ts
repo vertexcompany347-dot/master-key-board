@@ -158,13 +158,14 @@ export class FirestoreAuthDataStore implements AuthDataStore {
     const snap = await this.db
       .collection(COL_SESSIONS)
       .where("userId", "==", userId)
-      .orderBy("createdAtMs", "desc")
-      .limit(50)
       .get();
-    return snap.docs.map((d) => ({
-      id: d.id,
-      ...(d.data() as Omit<AppSessionRecord, "id">),
-    }));
+    return snap.docs
+      .map((d) => ({
+        id: d.id,
+        ...(d.data() as Omit<AppSessionRecord, "id">),
+      }))
+      .sort((a, b) => b.createdAtMs - a.createdAtMs)
+      .slice(0, 50);
   }
 
   async listActiveSessionCountsByUser(): Promise<Record<string, number>> {
@@ -200,16 +201,19 @@ export class FirestoreAuthDataStore implements AuthDataStore {
     const snap = await this.db
       .collection(COL_SESSIONS)
       .where("userId", "==", userId)
-      .where("revoked", "==", false)
       .get();
 
-    if (snap.empty) return 0;
+    const activeDocs = snap.docs.filter((doc) => {
+      const data = doc.data() as Partial<AppSessionRecord>;
+      return data.revoked !== true;
+    });
+    if (activeDocs.length === 0) return 0;
 
     let count = 0;
     const batchSize = 400;
-    for (let i = 0; i < snap.docs.length; i += batchSize) {
+    for (let i = 0; i < activeDocs.length; i += batchSize) {
       const batch = this.db.batch();
-      const slice = snap.docs.slice(i, i + batchSize);
+      const slice = activeDocs.slice(i, i + batchSize);
       for (const doc of slice) {
         batch.update(doc.ref, {
           revoked: true,
@@ -257,11 +261,25 @@ export class FirestoreAuthDataStore implements AuthDataStore {
     limit?: number;
   }): Promise<AuditLogRecord[]> {
     const max = Math.min(200, Math.max(1, options?.limit ?? 50));
-    let query: FirebaseFirestore.Query = this.db.collection(COL_AUDIT);
     if (options?.targetUserId) {
-      query = query.where("targetUserId", "==", options.targetUserId);
+      const snap = await this.db
+        .collection(COL_AUDIT)
+        .where("targetUserId", "==", options.targetUserId)
+        .get();
+      return snap.docs
+        .map((d) => ({
+          id: d.id,
+          ...(d.data() as Omit<AuditLogRecord, "id">),
+        }))
+        .sort((a, b) => b.createdAtMs - a.createdAtMs)
+        .slice(0, max);
     }
-    const snap = await query.orderBy("createdAtMs", "desc").limit(max).get();
+
+    const snap = await this.db
+      .collection(COL_AUDIT)
+      .orderBy("createdAtMs", "desc")
+      .limit(max)
+      .get();
     return snap.docs.map((d) => ({
       id: d.id,
       ...(d.data() as Omit<AuditLogRecord, "id">),
