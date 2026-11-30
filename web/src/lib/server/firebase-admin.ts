@@ -23,14 +23,21 @@ function getServiceAccountCredential() {
     });
   }
 
-  const projectId = process.env.FIREBASE_PROJECT_ID;
+  const projectId = process.env.FIREBASE_PROJECT_ID || process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID;
   const clientEmail = process.env.FIREBASE_CLIENT_EMAIL;
-  const privateKey = process.env.FIREBASE_PRIVATE_KEY;
+  let privateKey = process.env.FIREBASE_PRIVATE_KEY;
 
   if (!projectId || !clientEmail || !privateKey) {
-    throw new Error(
-      "Firebase Admin SDK credentials are not configured. Set FIREBASE_PROJECT_ID, FIREBASE_CLIENT_EMAIL, and FIREBASE_PRIVATE_KEY (or FIREBASE_SERVICE_ACCOUNT_JSON)."
-    );
+    const missing = [];
+    if (!projectId) missing.push("FIREBASE_PROJECT_ID");
+    if (!clientEmail) missing.push("FIREBASE_CLIENT_EMAIL");
+    if (!privateKey) missing.push("FIREBASE_PRIVATE_KEY");
+    throw new Error(`Firebase Admin SDK credentials are missing: ${missing.join(", ")}.`);
+  }
+
+  // Handle accidental quotes around the private key in Vercel
+  if (privateKey.startsWith('"') && privateKey.endsWith('"')) {
+    privateKey = privateKey.slice(1, -1);
   }
 
   return cert({
@@ -107,9 +114,10 @@ export async function verifyAdminBearerToken(
       },
     };
   } catch (err) {
+    console.error("verifyAdminBearerToken error:", err);
     const message =
-      err instanceof Error && err.message.includes("not configured")
-        ? "Server Firebase Admin configuration is missing."
+      err instanceof Error
+        ? err.message
         : "Invalid or expired admin session token.";
     return {
       ok: false,
