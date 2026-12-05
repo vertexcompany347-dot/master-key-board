@@ -106,7 +106,7 @@ class ClipboardRepository(
 
     /**
      * Removes a single phone number or email at [numberIndex] from a bulk-copied entry
-     * without affecting the remaining items or their 4-hour retention timer.
+     * without affecting the remaining items or their 6-hour retention timer.
      */
     suspend fun removeSingleNumberAtIndex(
         entryId: Long,
@@ -172,9 +172,9 @@ class ClipboardRepository(
     }
 
     companion object {
-        const val RETENTION_HOURS = 4L
+        const val RETENTION_HOURS = 6L
         const val RETENTION_MILLIS = RETENTION_HOURS * 60L * 60L * 1000L
-        const val MAX_ENTRIES = 500
+        const val MAX_ENTRIES = 1000
 
         fun formatRemainingTime(entry: ClipboardEntryEntity, now: Long): String {
             if (entry.isPinned) {

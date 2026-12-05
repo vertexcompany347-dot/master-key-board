@@ -99,7 +99,7 @@ fun ClipboardHistoryScreen(
                     fontWeight = FontWeight.Bold
                 )
                 Text(
-                    text = "$totalActiveCount / ${ClipboardRepository.MAX_ENTRIES} saved • 4h retention • Swipe left to delete",
+                    text = "$totalActiveCount / ${ClipboardRepository.MAX_ENTRIES} saved • ${ClipboardRepository.RETENTION_HOURS}h retention • Swipe left to delete",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -234,7 +234,7 @@ fun ClipboardHistoryScreen(
                     text = if (searchQuery.isNotBlank()) {
                         "No clipboard entries match \"$searchQuery\"."
                     } else {
-                        "No saved clipboard entries yet.\nCopy text or phone numbers anywhere while SmartKey is active — they stay saved for 4 hours even after pasting."
+                        "No saved clipboard entries yet.\nCopy text or phone numbers anywhere while SmartKey is active — they stay saved for ${ClipboardRepository.RETENTION_HOURS} hours even after pasting."
                     },
                     textAlign = TextAlign.Center,
                     style = MaterialTheme.typography.bodyMedium,

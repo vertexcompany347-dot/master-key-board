@@ -110,7 +110,7 @@ class ClipboardMonitorTest {
     }
 
     @Test
-    fun newCopyAfterClearIsCapturedWithFourHourRetention() = runTest {
+    fun newCopyAfterClearIsCapturedWithSixHourRetention() = runTest {
         clipboardManager.setPrimaryClip(ClipData.newPlainText("test", "03001112233"))
         assertEquals(
             ClipboardCaptureResult.SAVED,
@@ -160,7 +160,7 @@ class ClipboardMonitorTest {
     }
 
     @Test
-    fun reopeningClipboardDoesNotResetFourHourTimer() = runTest {
+    fun reopeningClipboardDoesNotResetSixHourTimer() = runTest {
         val start = fakeClockMillis
         clipboardManager.setPrimaryClip(ClipData.newPlainText("test", "user@example.com"))
         assertEquals(

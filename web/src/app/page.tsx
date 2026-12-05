@@ -15,7 +15,7 @@ export default function HomePage() {
         </h1>
         <p className="mt-4 max-w-2xl text-base leading-relaxed text-slate-300">
           SmartKey is a native Android Input Method Service (IME) keyboard APK with
-          local-only 4-hour clipboard retention. This portal hosts the server-side
+          local-only 6-hour clipboard retention. This portal hosts the server-side
           authentication API and the authorized administrator dashboard.
         </p>
 

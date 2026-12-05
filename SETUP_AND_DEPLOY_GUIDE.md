@@ -122,7 +122,7 @@ The Android app reads the Vercel API base URL at build time into `BuildConfig.AP
 4. On the Android phone:
    - Open **SmartKey** and sign in with the admin-issued Login ID and password (internet required for initial sign-in and device binding).
    - Enable **SmartKey Smart Keyboard** in Android Settings and select it as the active keyboard.
-   - After this one-time online activation, the keyboard and local 4-hour clipboard continue working **even when internet is turned off**.
+   - After this one-time online activation, the keyboard and local 6-hour clipboard continue working **even when internet is turned off**.
 
 ---
 

@@ -31,16 +31,16 @@ class PhoneNumberDetectorTest {
     }
 
     @Test
-    fun extractsBulk500PhoneNumbersCleanly() {
-        val bulk = (1..500).joinToString("\n") { idx ->
+    fun extractsBulk1000PhoneNumbersCleanly() {
+        val bulk = (1..1000).joinToString("\n") { idx ->
             val suffix = (1000000 + idx).toString()
             if (idx % 2 == 0) "$idx. 0300-$suffix" else "+92 301 $suffix"
         }
         assertTrue(PhoneNumberDetector.isPhoneNumberList(bulk))
         val extracted = PhoneNumberDetector.extractPhoneNumbers(bulk)
-        assertEquals(500, extracted.size)
+        assertEquals(1000, extracted.size)
         assertEquals("+92 301 1000001", extracted.first())
-        assertEquals("0300-1000500", extracted.last())
+        assertEquals("0300-1001000", extracted.last())
 
         // Mixed prose should NOT be treated as a pure phone number list
         assertFalse(PhoneNumberDetector.isPhoneNumberList("Call Ali on 03001112234 or Sara on 03001112235"))
@@ -76,15 +76,15 @@ class PhoneNumberDetectorTest {
     }
 
     @Test
-    fun extractsBulk500EmailsAndMixedNumbersWithEmailsCleanly() {
-        val bulk500Emails = (1..500).joinToString("\n") { idx ->
+    fun extractsBulk1000EmailsAndMixedNumbersWithEmailsCleanly() {
+        val bulk1000Emails = (1..1000).joinToString("\n") { idx ->
             "$idx. user04925${1000 + idx}@gmail.com"
         }
-        assertTrue(PhoneNumberDetector.isContactList(bulk500Emails))
-        val extractedEmails = PhoneNumberDetector.extractContacts(bulk500Emails)
-        assertEquals(500, extractedEmails.size)
+        assertTrue(PhoneNumberDetector.isContactList(bulk1000Emails))
+        val extractedEmails = PhoneNumberDetector.extractContacts(bulk1000Emails)
+        assertEquals(1000, extractedEmails.size)
         assertEquals("user049251001@gmail.com", extractedEmails.first())
-        assertEquals("user049251500@gmail.com", extractedEmails.last())
+        assertEquals("user049252000@gmail.com", extractedEmails.last())
 
         val mixedLine = "Ali: 0300-1234567 / ali049252792@gmail.com"
         val mixedContacts = PhoneNumberDetector.extractContacts(mixedLine)

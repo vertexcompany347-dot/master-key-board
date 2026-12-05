@@ -121,7 +121,7 @@ fun SettingsPrivacyScreen(
         }
 
         // Clipboard Storage & Retention
-        SettingsSection(title = "Clipboard Storage & 4-Hour Retention") {
+        SettingsSection(title = "Clipboard Storage & ${ClipboardRepository.RETENTION_HOURS}-Hour Retention") {
             SettingsSwitchRow(
                 title = "Auto-Save Copied Text & Numbers",
                 subtitle = "Automatically captures clipboard when SmartKey IME or app is active",

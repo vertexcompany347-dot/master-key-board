@@ -12,6 +12,7 @@ import com.smartkey.keyboard.clipboard.ClipboardMonitor
 import com.smartkey.keyboard.data.db.ClipboardEntryEntity
 import com.smartkey.keyboard.data.prefs.KeyboardConfig
 import com.smartkey.keyboard.data.repository.ClipboardFilterMode
+import com.smartkey.keyboard.data.repository.ClipboardRepository
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -197,7 +198,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             } else {
                 "$current\n${entry.content}"
             }
-            _statusBannerMessage.value = "Pasted! Entry remains locked in history until deleted or 4h expiry."
+            _statusBannerMessage.value = "Pasted! Entry remains locked in history until deleted or ${ClipboardRepository.RETENTION_HOURS}h expiry."
         }
     }
 
@@ -260,7 +261,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             if (trimmed.isNotEmpty()) {
                 clipboardMonitor.copyToSystemClipboard(trimmed, saveToHistory = true)
                 _nowMillis.value = System.currentTimeMillis()
-                _statusBannerMessage.value = "Saved & copied \"$trimmed\" for 4 hours."
+                _statusBannerMessage.value = "Saved & copied \"$trimmed\" for ${ClipboardRepository.RETENTION_HOURS} hours."
             }
         }
     }

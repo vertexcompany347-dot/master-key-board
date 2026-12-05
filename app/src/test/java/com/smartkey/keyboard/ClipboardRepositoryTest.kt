@@ -40,47 +40,47 @@ class ClipboardRepositoryTest {
     }
 
     @Test
-    fun capacitySupportsAtLeast500EntriesNewestFirst() = runTest {
-        for (i in 1..500) {
+    fun capacitySupportsAtLeast1000EntriesNewestFirst() = runTest {
+        for (i in 1..1000) {
             fakeClockMillis += 1_000L
             val content = if (i % 2 == 0) "+1 555 ${1000 + i}" else "Copied note #$i"
             repository.saveCopiedText(content)
         }
 
         val active = repository.getActiveEntries()
-        assertEquals(500, active.size)
+        assertEquals(1000, active.size)
         // Newest copied entry must be first
-        assertEquals("+1 555 1500", active.first().content)
+        assertEquals("+1 555 2000", active.first().content)
         assertEquals("Copied note #1", active.last().content)
 
-        // Adding 501st trims oldest unpinned while maintaining 500 capacity
+        // Adding 1001st trims oldest unpinned while maintaining 1000 capacity
         fakeClockMillis += 1_000L
-        repository.saveCopiedText("Copied note #501")
-        val after501 = repository.getActiveEntries()
-        assertEquals(500, after501.size)
-        assertEquals("Copied note #501", after501.first().content)
-        assertFalse(after501.any { it.content == "Copied note #1" })
+        repository.saveCopiedText("Copied note #1001")
+        val after1001 = repository.getActiveEntries()
+        assertEquals(1000, after1001.size)
+        assertEquals("Copied note #1001", after1001.first().content)
+        assertFalse(after1001.any { it.content == "Copied note #1" })
     }
 
     @Test
-    fun retentionLastsFourHoursAndExpiresAfterFourHours() = runTest {
+    fun retentionLastsSixHoursAndExpiresAfterSixHours() = runTest {
         val start = fakeClockMillis
         repository.saveCopiedText("0300-1234567")
 
-        // At 1m elapsed -> still active with 3h 59m remaining
+        // At 1m elapsed -> still active with 5h 59m remaining
         fakeClockMillis = start + 60_000L
         val afterOneMinute = repository.getActiveEntries()
         assertEquals(1, afterOneMinute.size)
-        assertEquals("3h 59m left", ClipboardRepository.formatRemainingTime(afterOneMinute.first(), fakeClockMillis))
+        assertEquals("5h 59m left", ClipboardRepository.formatRemainingTime(afterOneMinute.first(), fakeClockMillis))
 
-        // At 3h 59m 59s elapsed -> still active with < 1m remaining
+        // At 5h 59m 59s elapsed -> still active with < 1m remaining
         fakeClockMillis = start + ClipboardRepository.RETENTION_MILLIS - 1_000L
         val beforeExpiry = repository.getActiveEntries()
         assertEquals(1, beforeExpiry.size)
         assertEquals("0300-1234567", beforeExpiry.first().content)
         assertEquals("< 1m left", ClipboardRepository.formatRemainingTime(beforeExpiry.first(), fakeClockMillis))
 
-        // Exactly at 4h 00m 00s -> expired & purged
+        // Exactly at 6h 00m 00s -> expired & purged
         fakeClockMillis = start + ClipboardRepository.RETENTION_MILLIS
         val afterExpiry = repository.getActiveEntries()
         assertTrue(afterExpiry.isEmpty())
@@ -125,15 +125,15 @@ class ClipboardRepositoryTest {
 
         repository.setPinned(id1, true)
 
-        // Advance past 4h: unpinned expires, pinned stays
+        // Advance past 6h: unpinned expires, pinned stays
         fakeClockMillis = start + ClipboardRepository.RETENTION_MILLIS + 60_000L
-        val after4h = repository.getActiveEntries()
-        assertEquals(1, after4h.size)
-        assertEquals("(800) 555-0199", after4h.first().content)
-        assertEquals("Pinned • Saved", ClipboardRepository.formatRemainingTime(after4h.first(), fakeClockMillis))
+        val after6h = repository.getActiveEntries()
+        assertEquals(1, after6h.size)
+        assertEquals("(800) 555-0199", after6h.first().content)
+        assertEquals("Pinned • Saved", ClipboardRepository.formatRemainingTime(after6h.first(), fakeClockMillis))
 
         // Search by normalized phone digits without punctuation
-        val searchMatches = repository.filterEntries(after4h, "800555", ClipboardFilterMode.PHONE_NUMBERS)
+        val searchMatches = repository.filterEntries(after6h, "800555", ClipboardFilterMode.PHONE_NUMBERS)
         assertEquals(1, searchMatches.size)
 
         // Clear unpinned keeps pinned; clearAll(true) removes everything
@@ -160,7 +160,7 @@ class ClipboardRepositoryTest {
         repo1.recordPaste(savedId)
         db1.close()
 
-        // Simulate app restart / keyboard reopen within 4 hours
+        // Simulate app restart / keyboard reopen within 6 hours
         fakeClockMillis += 60L * 60L * 1000L // +1 hour
         val db2 = Room.databaseBuilder(context, SmartKeyDatabase::class.java, dbName)
             .allowMainThreadQueries()
@@ -175,31 +175,31 @@ class ClipboardRepositoryTest {
     }
 
     @Test
-    fun bulk500NumbersSupportsPasteWithoutDeleteAndIndividualDeletion() = runTest {
-        val bulk500 = (1..500).joinToString("\n") { i -> "0300${1000000 + i}" }
-        repository.saveCopiedText(bulk500)
+    fun bulk1000NumbersSupportsPasteWithoutDeleteAndIndividualDeletion() = runTest {
+        val bulk1000 = (1..1000).joinToString("\n") { i -> "0300${1000000 + i}" }
+        repository.saveCopiedText(bulk1000)
 
-        // Copying 500 phone numbers populates 500 individual entries in clipboard list in order
-        val all500 = repository.getActiveEntries()
-        assertEquals(500, all500.size)
-        assertEquals("03001000001", all500.first().content)
-        assertEquals("03001000500", all500.last().content)
+        // Copying 1000 phone numbers populates 1000 individual entries in clipboard list in order
+        val all1000 = repository.getActiveEntries()
+        assertEquals(1000, all1000.size)
+        assertEquals("03001000001", all1000.first().content)
+        assertEquals("03001001000", all1000.last().content)
 
         // Pasting 1 number or pasting all does NOT auto-delete any number
-        val firstEntry = all500.first()
+        val firstEntry = all1000.first()
         repository.recordPaste(firstEntry.id)
-        all500.forEach { repository.recordPaste(it.id) }
-        assertEquals(500, repository.getActiveEntries().size)
+        all1000.forEach { repository.recordPaste(it.id) }
+        assertEquals(1000, repository.getActiveEntries().size)
 
-        // Deleting 1 specific number (03001000002) leaves 499 numbers persisted
-        val secondEntry = all500[1]
+        // Deleting 1 specific number (03001000002) leaves 999 numbers persisted
+        val secondEntry = all1000[1]
         assertEquals("03001000002", secondEntry.content)
         repository.deleteEntry(secondEntry.id)
         val afterDelete = repository.getActiveEntries()
-        assertEquals(499, afterDelete.size)
+        assertEquals(999, afterDelete.size)
         assertFalse(afterDelete.any { it.content == "03001000002" })
         assertTrue(afterDelete.any { it.content == "03001000001" })
-        assertTrue(afterDelete.any { it.content == "03001000500" })
+        assertTrue(afterDelete.any { it.content == "03001001000" })
 
         // Mixed prose entry with 2 numbers still supports removeSingleNumberAtIndex
         fakeClockMillis += 1_000L
@@ -209,22 +209,22 @@ class ClipboardRepositoryTest {
     }
 
     @Test
-    fun bulk500EmailsAndMixedWhatsAppBlockWorkUpTo500() = runTest {
-        val bulk500Emails = (1..500).joinToString("\n") { i -> "abx${100000000 + i}@gmail.com" }
-        repository.saveCopiedText(bulk500Emails)
+    fun bulk1000EmailsAndMixedWhatsAppBlockWorkUpTo1000() = runTest {
+        val bulk1000Emails = (1..1000).joinToString("\n") { i -> "abx${100000000 + i}@gmail.com" }
+        repository.saveCopiedText(bulk1000Emails)
 
-        val all500 = repository.getActiveEntries()
-        assertEquals(500, all500.size)
-        assertEquals("abx100000001@gmail.com", all500.first().content)
-        assertEquals("abx100000500@gmail.com", all500.last().content)
+        val all1000 = repository.getActiveEntries()
+        assertEquals(1000, all1000.size)
+        assertEquals("abx100000001@gmail.com", all1000.first().content)
+        assertEquals("abx100001000@gmail.com", all1000.last().content)
 
-        // All 500 emails appear in the PHONE_NUMBERS ("Nums & Mail") filter
-        val filtered = repository.filterEntries(all500, "", ClipboardFilterMode.PHONE_NUMBERS)
-        assertEquals(500, filtered.size)
+        // All 1000 emails appear in the PHONE_NUMBERS ("Nums & Mail") filter
+        val filtered = repository.filterEntries(all1000, "", ClipboardFilterMode.PHONE_NUMBERS)
+        assertEquals(1000, filtered.size)
 
-        // Deleting 1 email leaves 499 persisted
-        repository.deleteEntry(all500[1].id)
-        assertEquals(499, repository.getActiveEntries().size)
+        // Deleting 1 email leaves 999 persisted
+        repository.deleteEntry(all1000[1].id)
+        assertEquals(999, repository.getActiveEntries().size)
 
         // Mixed WhatsApp copy with emails supports removeSingleNumberAtIndex on individual email
         fakeClockMillis += 1_000L

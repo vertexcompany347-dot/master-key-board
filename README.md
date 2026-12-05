@@ -1,6 +1,6 @@
 # SmartKey – Custom Smart Android Keyboard & Clipboard APK
 
-SmartKey is a native Kotlin Android Input Method Service (IME) keyboard with a persistent, 4-hour paste-locked smart clipboard built with Room, WorkManager, Jetpack Compose (Material 3), and a responsive custom-rendered Canvas IME keyboard.
+SmartKey is a native Kotlin Android Input Method Service (IME) keyboard with a persistent, 6-hour paste-locked smart clipboard built with Room, WorkManager, Jetpack Compose (Material 3), and a responsive custom-rendered Canvas IME keyboard.
 
 ## Key Features
 
@@ -15,9 +15,9 @@ SmartKey is a native Kotlin Android Input Method Service (IME) keyboard with a p
 - **Sound & Vibration**: Adjustable keypress audio volume and haptic vibration duration.
 - **Direct Keyboard Clipboard Button**: Located on the top keyboard toolbar with a live saved-item counter badge.
 
-### 2. Smart Clipboard History (500+ Capacity & 4-Hour Retention)
-- **Capacity**: Stores at least **500** copied text entries and phone numbers in Room SQLite (`SmartKeyDatabase`).
-- **4-Hour Retention**: Every entry remains saved for at least **4 hours** (`14,400,000 ms`) and automatically expires only after its 4-hour window elapses (cleaned up by `ClipboardCleanupWorker` and live queries).
+### 2. Smart Clipboard History (1000 Capacity & 6-Hour Retention)
+- **Capacity**: Stores at least **1000** copied text entries and phone numbers in Room SQLite (`SmartKeyDatabase`).
+- **6-Hour Retention**: Every entry remains saved for at least **6 hours** (`21,600,000 ms`) and automatically expires only after its 6-hour window elapses (cleaned up by `ClipboardCleanupWorker` and live queries).
 - **Persistence**: Survives closing the keyboard, switching apps, and restarting the app/device.
 - **Newest First**: Displays the most recently copied items at the top.
 
@@ -31,7 +31,7 @@ SmartKey is a native Kotlin Android Input Method Service (IME) keyboard with a p
 - Filter tabs: **All**, **Phone Numbers**, **Pinned**.
 - Pin/Favorite important numbers so they remain protected.
 - **Copy** and **Paste** buttons on every entry.
-- Live remaining retention time indicator (`3h 58m left`, `Pinned • Saved`).
+- Live remaining retention time indicator (`5h 58m left`, `Pinned • Saved`).
 
 ### 5. Android 13, 14 & 15 Clipboard Privacy Compliance
 - **No False Background Claims**: Starting with Android 10 and enforced strictly on Android 13–15, the OS blocks background apps from reading the system clipboard when they do not have window focus or active IME privilege. SmartKey captures clipboard changes reliably when it is your **active keyboard (IME)** or when the **SmartKey app window gains focus**, and clearly reports capture status in the UI.
@@ -56,7 +56,7 @@ SmartKey is a native Kotlin Android Input Method Service (IME) keyboard with a p
 ## Building & Testing
 
 ```bash
-# Run unit & Room database tests (500-entry capacity, 4-hour expiry, paste-lock, search, layouts)
+# Run unit & Room database tests (1000-entry capacity, 6-hour expiry, paste-lock, search, layouts)
 ./gradlew testDebugUnitTest
 
 # Build installable Debug APK

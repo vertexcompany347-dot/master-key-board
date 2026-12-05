@@ -1041,7 +1041,7 @@ class SmartKeyImeService : InputMethodService() {
         tvClipHint?.text = if (filtered.size >= 2) {
             "Tap Paste for 1 item • Paste All (${filtered.size}) • Swipe or 🗑 to delete"
         } else {
-            "Paste keeps item saved (4h retention) • Swipe or 🗑 to delete"
+            "Paste keeps item saved (${ClipboardRepository.RETENTION_HOURS}h retention) • Swipe or 🗑 to delete"
         }
         styleClipboardFilterChips(preferences.config.value)
     }

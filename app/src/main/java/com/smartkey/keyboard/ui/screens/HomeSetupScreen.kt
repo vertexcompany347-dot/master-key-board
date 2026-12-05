@@ -96,7 +96,7 @@ fun HomeSetupScreen(
                             color = MaterialTheme.colorScheme.onPrimaryContainer
                         )
                         Text(
-                            text = "Custom IME • 4-Hour Paste-Locked Clipboard",
+                            text = "Custom IME • ${ClipboardRepository.RETENTION_HOURS}-Hour Paste-Locked Clipboard",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.85f)
                         )
@@ -255,7 +255,7 @@ fun HomeSetupScreen(
                     )
                     Text(
                         text = if (imeStatus.isSelectedAsDefault) {
-                            "SmartKey is your active keyboard. Copied text and phone numbers are captured automatically when typing or opening the keyboard, and saved locally for 4 hours."
+                            "SmartKey is your active keyboard. Copied text and phone numbers are captured automatically when typing or opening the keyboard, and saved locally for ${ClipboardRepository.RETENTION_HOURS} hours."
                         } else {
                             "Android 10–15 blocks background clipboard reads for inactive apps. Set SmartKey as your active keyboard so copied items are captured automatically whenever you switch to or open the keyboard."
                         },

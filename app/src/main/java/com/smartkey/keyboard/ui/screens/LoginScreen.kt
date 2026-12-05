@@ -44,6 +44,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
+import com.smartkey.keyboard.data.repository.ClipboardRepository
 
 @Composable
 fun LoginScreen(
@@ -284,7 +285,7 @@ fun LoginScreen(
                         text = "• Accounts are created and managed solely by your administrator.\n" +
                             "• Forgot your password or switching devices? Contact your administrator.\n" +
                             "• First sign-in binds your account to a non-exportable Android Keystore key for this app installation. Uninstalling, clearing app data, or changing phones generates a new key and requires an admin binding reset.\n" +
-                            "• After one-time online activation, the keyboard and 4-hour local clipboard work offline. Clipboard entries and keystrokes never leave your phone.",
+                            "• After one-time online activation, the keyboard and ${ClipboardRepository.RETENTION_HOURS}-hour local clipboard work offline. Clipboard entries and keystrokes never leave your phone.",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
